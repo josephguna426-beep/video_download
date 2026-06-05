@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Downloader</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            width: 260px;
+            height: 100vh;
+            background: #0f172a;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 45px;
+        }
+
+        .menu a {
+            display: block;
+            text-decoration: none;
+            color: #cbd5e1;
+            padding: 16px 18px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .menu a:hover,
+        .menu .active {
+            background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
+            color: white;
+        }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 35px;
+        }
+
+        .top-card {
+            background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
+            color: white;
+            border-radius: 30px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+
+        .download-card {
+            background: white;
+            border-radius: 30px;
+            padding: 35px;
+            max-width: 800px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+        }
+
+        .form-control {
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #f58529, #dd2a7b, #8134af);
+            border: none;
+            border-radius: 18px;
+            padding: 15px;
+            font-weight: 800;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">Video Saver</div>
+
+    <div class="menu">
+        <a href="{% url 'dashboard' %}">🏠 Dashboard</a>
+        <a href="{% url 'youtube' %}">▶ YouTube</a>
+        <a href="{% url 'instagram' %}" class="active">◎ Instagram</a>
+        <a href="{% url 'audio' %}">🎵 Audio</a>
+    </div>
+</div>
+
+<div class="main-content">
+
+    <div class="top-card">
+        <h1 class="fw-bold">◎ Instagram Downloader</h1>
+        <p class="mb-0">Download public Instagram reels and videos.</p>
+    </div>
+
+    <div class="download-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label class="form-label fw-bold">Instagram URL</label>
+            <input type="url" name="url" class="form-control mb-4" placeholder="Paste Instagram reel/video link" required>
+
+            <button class="btn btn-danger w-100 download-btn">
+                Download Instagram
+            </button>
+        </form>
+
+        {% if message %}
+        <div class="alert alert-success mt-4">
+            {{ message }}
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="alert alert-danger mt-4">
+            {{ error }}
+        </div>
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
