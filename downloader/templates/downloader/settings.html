@@ -1,0 +1,99 @@
+{% extends "downloader/base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block extra_style %}
+    .settings-grid { display:grid; grid-template-columns: 1.3fr 1fr; gap:20px; }
+    .form-row { margin-bottom:22px; }
+    .form-row label { font-size:12px; font-weight:700; letter-spacing:0.6px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; display:block; }
+    .option-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .option-grid.theme-grid { grid-template-columns:repeat(2,1fr); max-width:320px; }
+    .opt-input { display:none; }
+    .opt-label { display:flex; flex-direction:column; align-items:center; gap:6px; background:var(--surface-2); border:2px solid var(--border); border-radius:14px; padding:16px 12px; cursor:pointer; transition:border-color .2s,background .2s; text-align:center; font-size:13px; font-weight:700; }
+    .opt-input:checked + .opt-label { border-color: var(--accent-audio); background: rgba(59,130,246,.08); }
+    .save-btn { background: linear-gradient(135deg,#1d4ed8,#3b82f6); border:none; border-radius:14px; padding:13px 28px; color:white; font-family:'Inter',sans-serif; font-size:14px; font-weight:700; cursor:pointer; }
+    .save-btn:hover { opacity:.92; }
+    .saved-msg { color:#4ade80; font-size:13px; font-weight:600; margin-top:14px; display:flex; align-items:center; gap:6px; }
+    .storage-row { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); padding:8px 0; border-bottom:1px solid var(--border); }
+    .storage-row:last-child { border-bottom:none; }
+    .storage-row span.val { color:var(--text); font-weight:600; }
+{% endblock %}
+
+{% block content %}
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Settings</h1>
+      <p>Personalize VideoSaver</p>
+    </div>
+  </div>
+
+  <div class="settings-grid">
+    <div class="card-box">
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-row">
+          <label>Default download quality</label>
+          <div class="option-grid">
+            <div>
+              <input type="radio" name="default_quality" id="dq-best" value="best" class="opt-input" {% if app_settings.default_quality == "best" %}checked{% endif %}/>
+              <label for="dq-best" class="opt-label">Best</label>
+            </div>
+            <div>
+              <input type="radio" name="default_quality" id="dq-1080" value="1080" class="opt-input" {% if app_settings.default_quality == "1080" %}checked{% endif %}/>
+              <label for="dq-1080" class="opt-label">1080p</label>
+            </div>
+            <div>
+              <input type="radio" name="default_quality" id="dq-720" value="720" class="opt-input" {% if app_settings.default_quality == "720" %}checked{% endif %}/>
+              <label for="dq-720" class="opt-label">720p</label>
+            </div>
+            <div>
+              <input type="radio" name="default_quality" id="dq-360" value="360" class="opt-input" {% if app_settings.default_quality == "360" %}checked{% endif %}/>
+              <label for="dq-360" class="opt-label">360p</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Theme</label>
+          <div class="option-grid theme-grid">
+            <div>
+              <input type="radio" name="theme" id="th-dark" value="dark" class="opt-input" {% if app_settings.theme == "dark" %}checked{% endif %}/>
+              <label for="th-dark" class="opt-label"><i class="bi bi-moon-stars-fill"></i> Dark</label>
+            </div>
+            <div>
+              <input type="radio" name="theme" id="th-light" value="light" class="opt-input" {% if app_settings.theme == "light" %}checked{% endif %}/>
+              <label for="th-light" class="opt-label"><i class="bi bi-sun-fill"></i> Light</label>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="save-btn"><i class="bi bi-check2"></i> Save settings</button>
+        {% if saved %}
+          <div class="saved-msg"><i class="bi bi-check-circle-fill"></i> Settings saved</div>
+        {% endif %}
+      </form>
+    </div>
+
+    <div class="card-box">
+      <h2 style="font-size:15px; font-weight:700; margin-bottom:16px;">Storage usage</h2>
+      <div class="storage-row"><span>Total used</span><span class="val">{{ storage.total_readable }}</span></div>
+      <div class="storage-row"><span>YouTube videos</span><span class="val">{{ storage.breakdown.YouTube.readable }}</span></div>
+      <div class="storage-row"><span>Instagram videos</span><span class="val">{{ storage.breakdown.Instagram.readable }}</span></div>
+      <div class="storage-row"><span>Audio files</span><span class="val">{{ storage.breakdown.Audio.readable }}</span></div>
+      <div class="storage-row"><span>Disk free</span><span class="val">{{ storage.disk_free }}</span></div>
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block extra_script %}
+<script>
+// Keep the theme radio in sync if the sidebar dark-mode switch is used on this page.
+document.addEventListener('DOMContentLoaded', function () {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  const target = document.getElementById(isLight ? 'th-light' : 'th-dark');
+  if (target) target.checked = true;
+});
+</script>
+{% endblock %}

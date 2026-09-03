@@ -1,0 +1,21 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Verify email{% endblock %}
+{% block content %}
+  <div class="auth-title">Verify your email</div>
+  <div class="auth-sub">Enter the 6-digit code we sent to <strong>{{ email }}</strong>.</div>
+
+  {% if error %}<div class="alert-box alert-danger">{{ error }}</div>{% endif %}
+
+  <form method="POST">
+    {% csrf_token %}
+    <label class="field-label">Verification code</label>
+    <input type="text" name="code" class="field-input otp-input" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required autofocus/>
+
+    <button type="submit" class="submit-btn"><i class="bi bi-shield-check"></i> Verify &amp; continue</button>
+  </form>
+
+  <div class="auth-links">
+    Didn't get a code?
+    <form method="POST" action="{% url 'resend_otp' %}" style="display:inline;">{% csrf_token %}<button type="submit" style="background:none;border:none;color:#60a5fa;font-weight:600;cursor:pointer;font-size:13px;">Resend code</button></form>
+  </div>
+{% endblock %}

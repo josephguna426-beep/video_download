@@ -9,6 +9,9 @@ venv/
 ENV/
 env/
 
+# Secrets (SMTP credentials etc — copy .env.example instead)
+.env
+
 # Django
 *.log
 *.pot

@@ -1,0 +1,99 @@
+{% extends "downloader/base.html" %}
+{% block title %}Analytics{% endblock %}
+
+{% block extra_style %}
+    .analytics-grid { display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:24px; }
+    .chart-wrap { position:relative; height:260px; margin-top:10px; }
+    .platform-row { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:10px 0; border-bottom:1px solid var(--border); }
+    .platform-row:last-child { border-bottom:none; }
+    .platform-row .val { color:var(--muted); }
+    .storage-row { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); padding:8px 0; border-bottom:1px solid var(--border); }
+    .storage-row:last-child { border-bottom:none; }
+    .storage-row span.val { color:var(--text); font-weight:600; }
+{% endblock %}
+
+{% block content %}
+
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Analytics</h1>
+      <p>Weekly &amp; monthly download activity</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a href="{% url 'export_excel' %}" class="topbar-badge" style="text-decoration:none;"><i class="bi bi-filetype-xlsx"></i> Excel</a>
+      <a href="{% url 'export_pdf' %}" class="topbar-badge" style="text-decoration:none;"><i class="bi bi-filetype-pdf"></i> PDF</a>
+    </div>
+  </div>
+
+  <div class="analytics-grid">
+    <div class="card-box">
+      <h2 style="font-size:15px; font-weight:700;">Weekly downloads</h2>
+      <p style="font-size:12px; color:var(--muted);">Last 8 weeks</p>
+      <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
+    </div>
+    <div class="card-box">
+      <h2 style="font-size:15px; font-weight:700;">Monthly downloads</h2>
+      <p style="font-size:12px; color:var(--muted);">Last 6 months</p>
+      <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="analytics-grid">
+    <div class="card-box">
+      <h2 style="font-size:15px; font-weight:700; margin-bottom:8px;">By platform</h2>
+      {% for p in platform_totals %}
+      <div class="platform-row">
+        <span>{{ p.platform }}</span>
+        <span class="val">{{ p.count }} files</span>
+      </div>
+      {% empty %}
+      <p style="color:var(--muted); font-size:13px;">No downloads yet.</p>
+      {% endfor %}
+    </div>
+    <div class="card-box">
+      <h2 style="font-size:15px; font-weight:700; margin-bottom:8px;">Storage</h2>
+      <div class="storage-row"><span>Total used</span><span class="val">{{ storage.total_readable }}</span></div>
+      <div class="storage-row"><span>YouTube videos</span><span class="val">{{ storage.breakdown.YouTube.readable }}</span></div>
+      <div class="storage-row"><span>Instagram videos</span><span class="val">{{ storage.breakdown.Instagram.readable }}</span></div>
+      <div class="storage-row"><span>Audio files</span><span class="val">{{ storage.breakdown.Audio.readable }}</span></div>
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block extra_script %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+  const gridColor = getComputedStyle(document.documentElement).getPropertyValue('--border').trim();
+  const textColor = getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
+
+  const weeklyLabels = {{ weekly_labels|safe }};
+  const weeklyCounts = {{ weekly_counts|safe }};
+  const monthlyLabels = {{ monthly_labels|safe }};
+  const monthlyCounts = {{ monthly_counts|safe }};
+
+  const commonOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: textColor }, grid: { color: gridColor } },
+      y: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } }
+    }
+  };
+
+  new Chart(document.getElementById('weeklyChart'), {
+    type: 'bar',
+    data: { labels: weeklyLabels, datasets: [{ label: 'Downloads', data: weeklyCounts, backgroundColor: '#3b82f6', borderRadius: 6 }] },
+    options: commonOpts
+  });
+
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'line',
+    data: { labels: monthlyLabels, datasets: [{ label: 'Downloads', data: monthlyCounts, borderColor: '#22c55e', backgroundColor: 'rgba(34,197,94,0.15)', fill: true, tension: 0.3 }] },
+    options: commonOpts
+  });
+})();
+</script>
+{% endblock %}

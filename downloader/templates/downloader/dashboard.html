@@ -1,457 +1,192 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video Saver Dashboard</title>
+{% extends "downloader/base.html" %}
+{% block title %}Dashboard{% endblock %}
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+{% block extra_style %}
+    /* ─── STAT STRIP ─────────────────────────────────────────── */
+    .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 22px 24px; display: flex; align-items: center; gap: 16px; transition: border-color 0.2s;
+    }
+    .stat-card:hover { border-color: rgba(255,255,255,0.15); }
+    .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .stat-icon.yt  { background: rgba(255,59,48,0.12);  color: var(--accent-yt); }
+    .stat-icon.ig  { background: rgba(221,42,123,0.12); color: var(--accent-ig2); }
+    .stat-icon.au  { background: rgba(59,130,246,0.12); color: var(--accent-audio); }
+    .stat-icon.st  { background: rgba(34,197,94,0.12);  color: #22c55e; }
+    .stat-num  { font-size: 26px; font-weight: 800; line-height: 1; }
+    .stat-label{ font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 500; }
 
-    <style>
+    /* ─── PLATFORM CARDS ─────────────────────────────────────── */
+    .platform-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 32px; }
+    .platform-card {
+      border-radius: var(--radius-xl); padding: 28px; text-decoration: none; color: #fff;
+      display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden;
+      transition: transform 0.25s, box-shadow 0.25s; min-height: 210px;
+    }
+    .platform-card:hover { transform: translateY(-5px); }
+    .platform-card.yt    { background: linear-gradient(145deg, #c0392b, #7f0000); }
+    .platform-card.ig    { background: linear-gradient(145deg, #f58529, #dd2a7b 50%, #8134af); }
+    .platform-card.audio { background: linear-gradient(145deg, #1e3a5f, #1d4ed8); }
+    .pc-icon { font-size: 32px; width: 56px; height: 56px; background: rgba(255,255,255,0.12); border-radius: 16px; display: flex; align-items: center; justify-content: center; }
+    .pc-title { font-size: 20px; font-weight: 800; }
+    .pc-desc  { font-size: 13px; opacity: 0.75; line-height: 1.5; }
+    .pc-action { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; background: rgba(255,255,255,0.15); border-radius: 50px; padding: 8px 16px; width: fit-content; transition: background 0.2s; }
+    .platform-card:hover .pc-action { background: rgba(255,255,255,0.25); }
 
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:Arial,sans-serif;
-        }
+    /* ─── HISTORY PREVIEW ────────────────────────────────────── */
+    .history-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; margin-bottom: 32px; }
+    .hp-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .hp-header h2 { font-size: 15px; font-weight: 700; }
+    .hp-header a  { font-size: 13px; color: var(--accent-audio); text-decoration: none; font-weight: 500; }
+    .hp-header a:hover { text-decoration: underline; }
+    .hp-empty { padding: 48px 24px; text-align: center; color: var(--muted); }
+    .hp-empty i { font-size: 36px; display: block; margin-bottom: 12px; opacity: 0.4; }
+    .hp-empty p { font-size: 14px; }
 
-        body{
-            background:#f4f6fb;
-        }
+    /* ─── STORAGE CARD ───────────────────────────────────────── */
+    .storage-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; margin-bottom: 32px; }
+    .storage-bar-track { width: 100%; height: 10px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: 14px 0 18px; }
+    .storage-bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #22c55e); border-radius: 99px; }
+    .storage-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .storage-row:last-child { border-bottom: none; }
+    .storage-row span.val { color: var(--text); font-weight: 600; }
 
-        /* SIDEBAR */
+    /* ─── QUICK ACTIONS ──────────────────────────────────────── */
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 32px; }
+    .quick-btn { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); font-size: 14px; font-weight: 600; transition: background 0.2s, border-color 0.2s; }
+    .quick-btn i { font-size: 18px; color: var(--muted); }
+    .quick-btn:hover { background: var(--surface-2); border-color: rgba(255,255,255,0.15); color: var(--text); }
+{% endblock %}
 
-        .sidebar{
-            width:260px;
-            height:100vh;
-            background:#0f172a;
-            position:fixed;
-            left:0;
-            top:0;
-            padding:30px 20px;
-        }
+{% block content %}
 
-        .logo{
-            color:white;
-            font-size:32px;
-            font-weight:800;
-            margin-bottom:45px;
-        }
-
-        .menu a{
-            display:flex;
-            align-items:center;
-            gap:12px;
-            text-decoration:none;
-            color:#cbd5e1;
-            padding:16px 18px;
-            border-radius:18px;
-            margin-bottom:12px;
-            transition:0.3s;
-            font-size:18px;
-            font-weight:600;
-        }
-
-        .menu a:hover{
-            background:#1e293b;
-            color:white;
-        }
-
-        .menu .active{
-            background:linear-gradient(135deg,#ff0000,#dd2a7b);
-            color:white;
-        }
-
-        /* MAIN CONTENT */
-
-        .main-content{
-            margin-left:260px;
-            padding:35px;
-        }
-
-        /* TOP BAR */
-
-        .top-bar{
-            background:white;
-            border-radius:28px;
-            padding:30px;
-            box-shadow:0 10px 30px rgba(0,0,0,0.08);
-            margin-bottom:30px;
-        }
-
-        .top-title{
-            font-size:36px;
-            font-weight:800;
-        }
-
-        .top-text{
-            color:gray;
-            margin-top:8px;
-        }
-
-        /* CARDS */
-
-        .card-box{
-            border-radius:30px;
-            padding:35px;
-            color:white;
-            min-height:220px;
-            transition:0.4s;
-            box-shadow:0 20px 40px rgba(0,0,0,0.12);
-        }
-
-        .card-box:hover{
-            transform:translateY(-10px);
-        }
-
-        .youtube-card{
-            background:linear-gradient(135deg,#ff0000,#991b1b);
-        }
-
-        .instagram-card{
-            background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);
-        }
-
-        .audio-card{
-            background:linear-gradient(135deg,#111827,#374151);
-        }
-
-        .card-icon{
-            font-size:70px;
-            margin-bottom:20px;
-        }
-
-        .card-title{
-            font-size:30px;
-            font-weight:800;
-            margin-bottom:10px;
-        }
-
-        .card-text{
-            font-size:17px;
-            opacity:0.95;
-        }
-
-        .open-btn{
-            margin-top:25px;
-            border:none;
-            padding:13px 22px;
-            border-radius:15px;
-            font-weight:700;
-            background:white;
-            color:black;
-            text-decoration:none;
-            display:inline-block;
-        }
-
-        /* FEATURE SECTION */
-
-        .feature-panel{
-            margin-top:35px;
-            background:white;
-            border-radius:28px;
-            padding:35px;
-            box-shadow:0 10px 30px rgba(0,0,0,0.08);
-        }
-
-        .feature-title{
-            font-size:30px;
-            font-weight:800;
-            margin-bottom:25px;
-        }
-
-        .feature-item{
-            display:flex;
-            align-items:center;
-            gap:20px;
-            padding:18px 0;
-            border-bottom:1px solid #e5e7eb;
-        }
-
-        .feature-icon{
-            width:60px;
-            height:60px;
-            border-radius:18px;
-            background:#f3f4f6;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            font-size:30px;
-        }
-
-        .feature-heading{
-            font-size:22px;
-            font-weight:700;
-        }
-
-        .feature-desc{
-            color:gray;
-            margin-top:5px;
-        }
-
-        /* RESPONSIVE */
-
-        @media(max-width:768px){
-
-            .sidebar{
-                width:100%;
-                height:auto;
-                position:relative;
-            }
-
-            .main-content{
-                margin-left:0;
-                padding:20px;
-            }
-
-            .top-title{
-                font-size:28px;
-            }
-
-        }
-
-    </style>
-
-</head>
-
-<body>
-
-    <!-- SIDEBAR -->
-
-    <div class="sidebar">
-
-        <div class="logo">
-            Video Saver
-        </div>
-
-        <div class="menu">
-
-            <a href="#" class="active">
-                🏠 Dashboard
-            </a>
-
-            <a href="{% url 'youtube' %}">
-                ▶ YouTube
-            </a>
-
-            <a href="{% url 'instagram' %}">
-                ◎ Instagram
-            </a>
-
-            <a href="{% url 'audio' %}">
-                🎵 Audio
-            </a>
-
-            <a href="#">
-                ⚙ Settings
-            </a>
-
-        </div>
-
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Dashboard</h1>
+      <p>Download videos from any platform</p>
     </div>
-
-    <!-- MAIN CONTENT -->
-
-    <div class="main-content">
-
-        <!-- TOP BAR -->
-
-        <div class="top-bar">
-
-            <div class="top-title">
-                Welcome to Video Saver
-            </div>
-
-            <div class="top-text">
-                Download YouTube videos, Instagram reels, and convert videos into MP3 audio easily.
-            </div>
-
-        </div>
-
-        <!-- PLATFORM CARDS -->
-
-        <div class="row g-4">
-
-            <!-- YOUTUBE CARD -->
-
-            <div class="col-lg-4">
-
-                <div class="card-box youtube-card">
-
-                    <div class="card-icon">
-                        ▶
-                    </div>
-
-                    <div class="card-title">
-                        YouTube
-                    </div>
-
-                    <div class="card-text">
-                        Download YouTube videos in HD quality and convert to MP3.
-                    </div>
-
-                    <a href="{% url 'youtube' %}" class="open-btn">
-                        Open YouTube
-                    </a>
-
-                </div>
-
-            </div>
-
-            <!-- INSTAGRAM CARD -->
-
-            <div class="col-lg-4">
-
-                <div class="card-box instagram-card">
-
-                    <div class="card-icon">
-                        ◎
-                    </div>
-
-                    <div class="card-title">
-                        Instagram
-                    </div>
-
-                    <div class="card-text">
-                        Download Instagram reels and public videos quickly.
-                    </div>
-
-                    <a href="{% url 'instagram' %}" class="open-btn">
-                        Open Instagram
-                    </a>
-
-                </div>
-
-            </div>
-
-            <!-- AUDIO CARD -->
-
-            <div class="col-lg-4">
-
-                <div class="card-box audio-card">
-
-                    <div class="card-icon">
-                        🎵
-                    </div>
-
-                    <div class="card-title">
-                        MP3 Audio
-                    </div>
-
-                    <div class="card-text">
-                        Convert video files into MP3 audio using FFmpeg.
-                    </div>
-
-                    <a href="{% url 'youtube' %}" class="open-btn">
-                        Convert Audio
-                    </a>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- FEATURES -->
-
-        <div class="feature-panel">
-
-            <div class="feature-title">
-                Features
-            </div>
-
-            <!-- FEATURE 1 -->
-
-            <div class="feature-item">
-
-                <div class="feature-icon">
-                    ⚡
-                </div>
-
-                <div>
-
-                    <div class="feature-heading">
-                        Fast Download
-                    </div>
-
-                    <div class="feature-desc">
-                        Download videos quickly using yt-dlp.
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- FEATURE 2 -->
-
-            <div class="feature-item">
-
-                <div class="feature-icon">
-                    🎬
-                </div>
-
-                <div>
-
-                    <div class="feature-heading">
-                        HD Quality
-                    </div>
-
-                    <div class="feature-desc">
-                        Supports 360p, 720p, and 1080p quality selection.
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- FEATURE 3 -->
-
-            <div class="feature-item">
-
-                <div class="feature-icon">
-                    🎧
-                </div>
-
-                <div>
-
-                    <div class="feature-heading">
-                        MP3 Conversion
-                    </div>
-
-                    <div class="feature-desc">
-                        Convert videos into MP3 audio using FFmpeg.
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- FEATURE 4 -->
-
-            <div class="feature-item">
-
-                <div class="feature-icon">
-                    📁
-                </div>
-
-                <div>
-
-                    <div class="feature-heading">
-                        Local Storage
-                    </div>
-
-                    <div class="feature-desc">
-                        Files are stored automatically inside media folders.
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
+    <div class="topbar-badge">
+      <span class="live-dot"></span>
+      Downloader
     </div>
+  </div>
 
-</body>
-</html>
+  <!-- Stats -->
+  <div class="stat-strip">
+    <div class="stat-card">
+      <div class="stat-icon yt"><i class="bi bi-youtube"></i></div>
+      <div><div class="stat-num">{{ youtube_count|default:"0" }}</div><div class="stat-label">YouTube downloads</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon ig"><i class="bi bi-instagram"></i></div>
+      <div><div class="stat-num">{{ instagram_count|default:"0" }}</div><div class="stat-label">Instagram downloads</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon au"><i class="bi bi-music-note-beamed"></i></div>
+      <div><div class="stat-num">{{ audio_count|default:"0" }}</div><div class="stat-label">Audio conversions</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon st"><i class="bi bi-hdd-fill"></i></div>
+      <div><div class="stat-num">{{ storage.total_readable }}</div><div class="stat-label">Storage used</div></div>
+    </div>
+  </div>
+
+  <!-- Platforms -->
+  <div class="section-title">Platforms</div>
+  <div class="platform-grid">
+    <a href="{% url 'youtube' %}" class="platform-card yt">
+      <div class="pc-icon"><i class="bi bi-youtube"></i></div>
+      <div><div class="pc-title">YouTube</div><div class="pc-desc">Download videos up to 1080p. Supports playlists and shorts.</div></div>
+      <div class="pc-action">Open <i class="bi bi-arrow-right"></i></div>
+    </a>
+    <a href="{% url 'instagram' %}" class="platform-card ig">
+      <div class="pc-icon"><i class="bi bi-instagram"></i></div>
+      <div><div class="pc-title">Instagram</div><div class="pc-desc">Grab public reels and video posts in full quality.</div></div>
+      <div class="pc-action">Open <i class="bi bi-arrow-right"></i></div>
+    </a>
+    <a href="{% url 'audio' %}" class="platform-card audio">
+      <div class="pc-icon"><i class="bi bi-music-note-beamed"></i></div>
+      <div><div class="pc-title">MP3 Audio</div><div class="pc-desc">Extract audio from any supported video URL as MP3.</div></div>
+      <div class="pc-action">Open <i class="bi bi-arrow-right"></i></div>
+    </a>
+  </div>
+
+  <!-- Storage + Analytics preview -->
+  <div class="section-title">Storage &amp; Activity</div>
+  <div class="storage-grid">
+    <div class="card-box">
+      <h2 style="font-size:15px; font-weight:700; margin-bottom:4px;">Storage usage</h2>
+      <p style="font-size:12px; color:var(--muted);">{{ storage.total_readable }} used on disk · {{ storage.disk_free }} free</p>
+      <div class="storage-bar-track">
+        <div class="storage-bar-fill" style="width: {% widthratio storage.total_bytes storage.disk_total 100 %}%;"></div>
+      </div>
+      <div class="storage-row"><span>YouTube videos</span><span class="val">{{ storage.breakdown.YouTube.readable }}</span></div>
+      <div class="storage-row"><span>Instagram videos</span><span class="val">{{ storage.breakdown.Instagram.readable }}</span></div>
+      <div class="storage-row"><span>Audio files</span><span class="val">{{ storage.breakdown.Audio.readable }}</span></div>
+    </div>
+    <div class="card-box">
+      <h2 style="font-size:15px; font-weight:700; margin-bottom:4px;">This week</h2>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:16px;">Downloads in the last 7 days</p>
+      <div class="stat-num" style="font-size:40px;">{{ downloads_this_week }}</div>
+      <div class="stat-label" style="margin-top:4px;">files downloaded</div>
+      <a href="{% url 'analytics' %}" style="display:inline-flex; align-items:center; gap:6px; margin-top:16px; font-size:13px; color:var(--accent-audio); text-decoration:none; font-weight:600;">
+        View full analytics <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="section-title">Quick Actions</div>
+  <div class="quick-grid">
+    <a href="{% url 'history' %}" class="quick-btn"><i class="bi bi-clock-history"></i> View download history</a>
+    <a href="{% url 'clear_history' %}" class="quick-btn" onclick="return confirm('Clear all history and delete all downloaded files?')">
+      <i class="bi bi-trash3"></i> Clear all history
+    </a>
+  </div>
+
+  <!-- History preview -->
+  <div class="history-panel">
+    <div class="hp-header">
+      <h2>Recent Downloads</h2>
+      <a href="{% url 'history' %}">View all →</a>
+    </div>
+    {% if history %}
+      <table class="table table-dark mb-0" style="--bs-table-bg: transparent; --bs-table-color: var(--text);">
+        <thead style="border-bottom: 1px solid var(--border);">
+          <tr style="font-size:12px; color: var(--muted); text-transform:uppercase; letter-spacing:0.7px;">
+            <th class="fw-semibold ps-4 py-3" style="font-weight:600;">File</th>
+            <th class="fw-semibold py-3" style="font-weight:600;">Size</th>
+            <th class="fw-semibold py-3" style="font-weight:600;">Platform</th>
+            <th class="fw-semibold pe-4 py-3" style="font-weight:600;">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in history|slice:":4" %}
+          <tr style="border-color: var(--border); font-size: 13px;">
+            <td class="ps-4 py-3" style="max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ item.file_name }}</td>
+            <td class="py-3" style="color: var(--muted);">{{ item.file_size }}</td>
+            <td class="py-3">
+              {% if item.platform == "YouTube" %}
+                <span style="background:rgba(255,59,48,0.12); color:#ff3b30; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600;"><i class="bi bi-youtube"></i> YouTube</span>
+              {% elif item.platform == "Instagram" %}
+                <span style="background:rgba(221,42,123,0.12); color:#dd2a7b; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600;"><i class="bi bi-instagram"></i> Instagram</span>
+              {% else %}
+                <span style="background:rgba(59,130,246,0.12); color:#3b82f6; border-radius:6px; padding:3px 10px; font-size:11px; font-weight:600;"><i class="bi bi-music-note-beamed"></i> Audio</span>
+              {% endif %}
+            </td>
+            <td class="pe-4 py-3" style="color: var(--muted);">{{ item.created_at|date:"M d, Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="hp-empty">
+        <i class="bi bi-inbox"></i>
+        <p>No downloads yet. Start by downloading a video above.</p>
+      </div>
+    {% endif %}
+  </div>
+
+{% endblock %}
